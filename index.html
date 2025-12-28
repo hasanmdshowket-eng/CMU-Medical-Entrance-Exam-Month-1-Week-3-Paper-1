@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CMU Medical Entrance Exam - Interactive Test</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Times New Roman", Times, serif;
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .exam-container {
+            max-width: 1100px;
+            margin: 0 auto;
+            background: white;
+            min-height: 100vh;
+            box-shadow: 0 0 60px rgba(0,0,0,0.4);
+        }
+
+        /* STUDENT INFORMATION SCREEN */
+        .student-info-screen {
+            padding: 40px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .exam-header-info {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+
+        .exam-header-info h1 {
+            color: #1a5490;
+            font-size: 2.8em;
+            margin-bottom: 10px;
+        }
+
+        .exam-header-info h2 {
+            color: #e74c3c;
+            font-size: 1.8em;
+            margin-bottom: 20px;
+        }
+
+        .exam-instructions {
+            text-align: left;
+            background: #e8f4f8;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+            border-left: 5px solid #3498db;
+        }
+
+        .exam-instructions h3 {
+            color: #1a5490;
+            margin-bottom: 15px;
+            font-size: 1.4em;
+        }
+
+        .exam-instructions ol {
+            margin-left: 20px;
+            line-height: 1.8;
+        }
+
+        .exam-instructions li {
+            margin-bottom: 10px;
+        }
+
+        .student-form {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 1.1em;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-family: "Times New Roman", Times, serif;
+            font-size: 1.1em;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+
+        .start-exam-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 18px 60px;
+            font-size: 1.3em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .start-exam-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.4);
+        }
+
+        /* MAIN EXAM SCREEN */
+        .exam-header {
+            background: linear-gradient(135deg, #1a5490 0%, #2c3e50 100%);
+            color: white;
+            padding: 20px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+        }
+
+        .student-info-bar {
+            background: #34495e;
+            color: white;
+            padding: 10px 30px;
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95em;
+        }
+
+        .timer-display {
+            font-size: 2.2em;
+            font-weight: bold;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            font-family: 'Courier New', monospace;
+        }
+
+        .timer-display.warning {
+            color: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .timer-display.danger {
+            color: #ff0000;
+            animation: pulse 0.5s infinite;
+        }
+
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .question-timer {
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 1.1em;
+        }
+
+        .progress-bar {
+            width: 250px;
+            height: 12px;
+            background: #34495e;
+            border-radius: 6px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60, #2ecc71);
+            transition: width 0.4s ease;
+        }
+
+        .question-container {
+            padding: 40px 50px;
+            min-height: calc(100vh - 200px);
+            background: #f8f9fa;
+        }
+
+        .exam-section-indicator {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 30px;
+            margin: -40px -50px 30px;
+            font-size: 1.3em;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .question-box {
+            background: white;
+            border-left: 6px solid #e74c3c;
+            padding: 35px;
+            border-radius: 0 15px 15px 0;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .question-number {
+            font-size: 1.6em;
+            color: #1a5490;
+            font-weight: bold;
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .difficulty-badge {
+            font-size: 0.7em;
+            padding: 5px 12px;
+            border-radius: 15px;
+            color: white;
+            font-weight: normal;
+        }
+
+        .difficulty-easy { background: #27ae60; }
+        .difficulty-medium { background: #f39c12; }
+        .difficulty-high { background: #e74c3c; }
+
+        .question-text {
+            font-size: 1.25em;
+            line-height: 1.7;
+            margin-bottom: 25px;
+            color: #2c3e50;
+        }
+
+        .passage-box {
+            background: #f1f9ff;
+            border: 1px solid #3498db;
+            padding: 25px;
+            margin: 20px 0;
+            border-radius: 10px;
+            line-height: 1.9;
+            font-size: 1.15em;
+            box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .answer-options {
+            list-style: none;
+            margin: 25px 0;
+        }
+
+        .answer-option {
+            background: white;
+            padding: 18px 25px;
+            margin: 12px 0;
+            border: 3px solid #e0e0e0;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1.15em;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .answer-option:hover {
+            border-color: #3498db;
+            background: #ecf0f1;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .answer-option.selected {
+            border-color: #27ae60;
+            background: #d5f4e6;
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.2);
+        }
+
+        .exam-footer {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100%;
+            max-width: 1100px;
+            background: white;
+            padding: 20px 40px;
+            box-shadow: 0 -6px 20px rgba(0,0,0,0.15);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .next-btn {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+            border: none;
+            padding: 18px 50px;
+            font-size: 1.3em;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .next-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(39, 174, 96, 0.4);
+        }
+
+        .next-btn:disabled {
+            background: #95a5a6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .submit-early-btn {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .submit-early-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        /* WARNING MODALS */
+        .warning-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+        }
+
+        .warning-box {
+            background: white;
+            padding: 50px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            max-width: 500px;
+        }
+
+        .warning-box h2 {
+            color: #e74c3c;
+            margin-bottom: 25px;
+            font-size: 2em;
+        }
+
+        .warning-box p {
+            font-size: 1.2em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .warning-box button {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            margin: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .warning-box button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+
+        /* RESULTS SCREEN */
+        .results-container {
+            display: none;
+            padding: 40px;
+            background: white;
+            min-height: 100vh;
+        }
+
+        .results-header {
+            text-align: center;
+            margin-bottom: 50px;
+            padding: 40px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 20px;
+        }
+
+        .score-display {
+            font-size: 5em;
+            color: #27ae60;
+            font-weight: bold;
+            margin: 20px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .section-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .section-card {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            border: 1px solid #e0e0e0;
+        }
+
+        .section-card h3 {
+            color: #1a5490;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+
+        .section-score {
+            font-size: 2.5em;
+            color: #27ae60;
+            font-weight: bold;
+        }
+
+        .strengths-weaknesses {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 40px 0;
+        }
+
+        .strength-box, .weakness-box {
+            padding: 30px;
+            border-radius: 15px;
+        }
+
+        .strength-box {
+            background: #d5f4e6;
+            border: 2px solid #27ae60;
+        }
+
+        .weakness-box {
+            background: #ffe5e5;
+            border: 2px solid #e74c3c;
+        }
+
+        .improvement-plan {
+            background: #fff3cd;
+            border: 2px solid #f39c12;
+            padding: 30px;
+            border-radius: 15px;
+            margin: 40px 0;
+        }
+
+        .download-section {
+            text-align: center;
+            margin: 50px 0;
+        }
+
+        .download-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            padding: 18px 40px;
+            margin: 15px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.2em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        /* RESPONSIVE */
+        @media (max-width: 768px) {
+            .exam-header {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .question-container {
+                padding: 30px 20px;
+            }
+            
+            .strengths-weaknesses {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Student Information Screen -->
+    <div class="student-info-screen" id="studentInfoScreen">
+        <div class="exam-header-info">
+            <h1>CHIANG MAI UNIVERSITY</h1>
+            <h2>MEDICAL ENTRANCE EXAMINATION</h2>
+            <p style="font-size: 1.2em; color: #7f8c8d;">English Proficiency Test (Academic Version)</p>
+        </div>
+
+        <div class="exam-instructions">
+            <h3>📋 EXAMINATION INSTRUCTIONS</h3>
+            <ol>
+                <li><strong>Total Duration:</strong> 60 minutes (3600 seconds)</li>
+                <li><strong>Total Questions:</strong> 100 multiple-choice questions</li>
+                <li><strong>Exam Structure:</strong>
+                    <ul style="margin-left: 20px; margin-top: 10px;">
+                        <li>Section A: Grammar & Vocabulary (Questions 1-25)</li>
+                        <li>Section B: Reading Comprehension (Questions 26-50)</li>
+                        <li>Section C: Hedging & Tone Analysis (Questions 51-75)</li>
+                        <li>Section D: Medical Idioms & Communication (Questions 76-100)</li>
+                    </ul>
+                </li>
+                <li><strong>Timing:</strong> Each question has an individual time limit. When time expires, the exam will automatically advance.</li>
+                <li><strong>Navigation:</strong> You cannot return to previous questions. Use the "Next" button to proceed after answering.</li>
+                <li><strong>Submission:</strong> You may submit early if you complete all questions before the 60-minute global timer expires.</li>
+                <li><strong>Scoring:</strong> Your report will be generated immediately upon submission with detailed feedback.</li>
+            </ol>
+        </div>
+
+        <div class="student-form">
+            <h3 style="text-align: center; color: #1a5490; margin-bottom: 30px;">Student Information</h3>
+            <form id="studentForm">
+                <div class="form-group">
+                    <label for="fullName">Full Name (as in passport):</label>
+                    <input type="text" id="fullName" name="fullName" required placeholder="Enter your full name">
+                </div>
+                <div class="form-group">
+                    <label for="studentId">Student ID / Passport Number:</label>
+                    <input type="text" id="studentId" name="studentId" required placeholder="Enter ID number">
+                </div>
+                <div class="form-group">
+                    <label for="examDate">Exam Date:</label>
+                    <input type="date" id="examDate" name="examDate" required value="" readonly>
+                </div>
+                <div style="text-align: center; margin-top: 30px;">
+                    <button type="submit" class="start-exam-btn">Start Examination →</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Main Exam Container -->
+    <div class="exam-container" id="examContainer" style="display: none;">
+        <!-- Student Info Bar -->
+        <div class="student-info-bar" id="studentInfoBar">
+            <div id="studentDetails"></div>
+            <div id="examDetails">CMU Medical English Exam</div>
+        </div>
+
+        <!-- Exam Header -->
+        <div class="exam-header">
+            <div class="progress-container">
+                <div class="question-progress">
+                    Question <span id="currentQ">1</span> / 100
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressBar" style="width: 1%"></div>
+                </div>
+                <div class="question-timer" id="questionTimerDisplay">Time: 30s</div>
+            </div>
+            <div class="timer-display" id="timerDisplay">60:00</div>
+        </div>
+
+        <!-- Question Area -->
+        <div class="question-container" id="questionContainer">
+            <!-- Questions will be dynamically loaded here -->
+        </div>
+
+        <!-- Exam Footer -->
+        <div class="exam-footer">
+            <button class="submit-early-btn" onclick="submitExamEarly()">Submit Exam Early</button>
+            <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+        </div>
+    </div>
+
+    <!-- Results Container -->
+    <div class="results-container" id="resultsContainer" style="display: none;">
+        <!-- Results will be dynamically generated -->
+    </div>
+
+    <!-- Warning Modal -->
+    <div class="warning-modal" id="warningModal">
+        <div class="warning-box">
+            <h2>⏰ Time Expired!</h2>
+            <p>Your time for this question has ended. The exam will automatically advance to the next question.</p>
+            <button onclick="closeWarning()">Continue →</button>
+        </div>
+    </div>
+
+    <script>
+        // EXAM STATE MANAGEMENT
+        class ExamManager {
+            constructor() {
+                this.currentQuestionIndex = 0;
+                this.answers = {};
+                this.globalTimeRemaining = 3600; // 60 minutes
+                this.questionTimeRemaining = 0;
+                this.globalTimer = null;
+                this.questionTimer = null;
+                this.examSubmitted = false;
+                this.studentInfo = {};
+            }
+
+            initializeStudentInfo() {
+                const form = document.getElementById('studentForm');
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.collectStudentInfo();
+                });
+
+                // Set today's date
+                document.getElementById('examDate').value = new Date().toISOString().split('T')[0];
+            }
+
+            collectStudentInfo() {
+                this.studentInfo = {
+                    fullName: document.getElementById('fullName').value,
+                    studentId: document.getElementById('studentId').value,
+                    examDate: document.getElementById('examDate').value
+                };
+
+                // Hide student info screen and show exam
+                document.getElementById('studentInfoScreen').style.display = 'none';
+                document.getElementById('examContainer').style.display = 'block';
+                
+                // Update student info bar
+                document.getElementById('studentDetails').textContent = 
+                    `${this.studentInfo.fullName} | ID: ${this.studentInfo.studentId}`;
+                
+                // Initialize exam
+                this.loadCurrentQuestion();
+                this.startGlobalTimer();
+            }
+
+            calculateQuestionTime(question) {
+                // Dynamic time calculation based on difficulty and type
+                const baseTimes = {
+                    'multiple-choice': 30,
+                    'reading-comprehension': 70,
+                    'hedging-analysis': 40,
+                    'idiom-communication': 30
+                };
+                
+                const difficultyMultiplier = {
+                    'easy': 1.0,
+                    'medium': 1.2,
+                    'high': 1.5
+                };
+
+                const baseTime = baseTimes[question.type] || 30;
+                const multiplier = difficultyMultiplier[question.difficulty] || 1.2;
+                
+                return Math.round(baseTime * multiplier);
+            }
+
+            startGlobalTimer() {
+                this.globalTimer = setInterval(() => {
+                    this.globalTimeRemaining--;
+                    this.updateGlobalTimerDisplay();
+                    
+                    if (this.globalTimeRemaining <= 0) {
+                        this.autoSubmitExam();
+                    }
+                }, 1000);
+            }
+
+            updateGlobalTimerDisplay() {
+                const minutes = Math.floor(this.globalTimeRemaining / 60);
+                const seconds = this.globalTimeRemaining % 60;
+                const display = document.getElementById('timerDisplay');
+                display.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+                
+                // Add warning classes
+                if (this.globalTimeRemaining <= 300) { // 5 minutes
+                    display.classList.add('danger');
+                } else if (this.globalTimeRemaining <= 600) { // 10 minutes
+                    display.classList.add('warning');
+                }
+            }
+
+            startQuestionTimer(timeLimit) {
+                // Clear any existing timer
+                if (this.questionTimer) {
+                    clearInterval(this.questionTimer);
+                }
+
+                this.questionTimeRemaining = timeLimit;
+                this.updateQuestionTimerDisplay();
+                
+                this.questionTimer = setInterval(() => {
+                    this.questionTimeRemaining--;
+                    this.updateQuestionTimerDisplay();
+                    
+                    if (this.questionTimeRemaining <= 0) {
+                        this.handleQuestionTimeUp();
+                    }
+                }, 1000);
+            }
+
+            updateQuestionTimerDisplay() {
+                const display = document.getElementById('questionTimerDisplay');
+                display.textContent = `Time: ${this.questionTimeRemaining}s`;
+                
+                if (this.questionTimeRemaining <= 10) {
+                    display.style.color = '#ff0000';
+                    display.style.fontWeight = 'bold';
+                } else {
+                    display.style.color = '#fff';
+                    display.style.fontWeight = 'normal';
+                }
+            }
+
+            handleQuestionTimeUp() {
+                clearInterval(this.questionTimer);
+                this.showTimeUpWarning();
+                
+                // Auto-advance after 3 seconds
+                setTimeout(() => {
+                    this.nextQuestion(true);
+                }, 3000);
+            }
+
+            showTimeUpWarning() {
+                document.getElementById('warningModal').style.display = 'flex';
+            }
+
+            closeWarning() {
+                document.getElementById('warningModal').style.display = 'none';
+            }
+
+            nextQuestion(force = false) {
+                // Check if answer is selected or if forcing due to time up
+                if (force || this.hasAnsweredCurrentQuestion()) {
+                    clearInterval(this.questionTimer);
+                    this.closeWarning();
+
+                    if (this.currentQuestionIndex < 99) { // 100 questions total
+                        this.currentQuestionIndex++;
+                        this.loadCurrentQuestion();
+                    } else {
+                        this.submitExam();
+                    }
+                } else {
+                    alert('⚠️ Please select an answer before proceeding to the next question.');
+                }
+            }
+
+            hasAnsweredCurrentQuestion() {
+                const currentQ = this.getCurrentQuestion();
+                return this.answers[currentQ.id] !== undefined;
+            }
+
+            getCurrentQuestion() {
+                return examQuestions[this.currentQuestionIndex];
+            }
+
+            loadCurrentQuestion() {
+                const question = this.getCurrentQuestion();
+                
+                // Update progress
+                document.getElementById('currentQ').textContent = question.id;
+                const progress = ((question.id) / 100) * 100;
+                document.getElementById('progressBar').style.width = `${progress}%`;
+                
+                // Load question content
+                const container = document.getElementById('questionContainer');
+                container.innerHTML = this.renderQuestion(question);
+                
+                // Calculate and start question timer
+                const questionTime = this.calculateQuestionTime(question);
+                this.startQuestionTimer(questionTime);
+                
+                // Restore previous answer if exists
+                if (this.answers[question.id]) {
+                    const selectedOption = document.querySelector(`[data-option="${this.answers[question.id]}"]`);
+                    if (selectedOption) selectedOption.classList.add('selected');
+                }
+            }
+
+            renderQuestion(question) {
+                let html = `<div class="exam-section-indicator">${examData.sectionNames[question.section]}</div>`;
+                html += `<div class="question-box">`;
+                
+                // Question header with difficulty
+                const difficultyClass = `difficulty-${question.difficulty}`;
+                html += `
+                    <div class="question-number">
+                        Question ${question.id}
+                        <span class="difficulty-badge ${difficultyClass}">${question.difficulty.toUpperCase()}</span>
+                    </div>
+                `;
+                
+                // Passage for reading comprehension
+                if (question.type === 'reading-comprehension') {
+                    html += `<div class="passage-box">${question.content.passage}</div>`;
+                    html += `<div class="question-text">${question.content.question}</div>`;
+                } else {
+                    html += `<div class="question-text">${question.content}</div>`;
+                }
+                
+                // Answer options
+                html += `<ul class="answer-options">`;
+                question.options.forEach((option, index) => {
+                    const optionLetter = String.fromCharCode(65 + index);
+                    html += `<li class="answer-option" data-option="${optionLetter}" onclick="selectAnswer('${optionLetter}')">${optionLetter}. ${option}</li>`;
+                });
+                html += `</ul>`;
+                html += `</div>`;
+                
+                return html;
+            }
+
+            selectAnswer(option) {
+                // Clear previous selections
+                document.querySelectorAll('.answer-option').forEach(opt => opt.classList.remove('selected'));
+                
+                // Highlight selected
+                document.querySelector(`[data-option="${option}"]`).classList.add('selected');
+                
+                // Store answer
+                const currentQ = this.getCurrentQuestion();
+                this.answers[currentQ.id] = option;
+            }
+
+            submitExamEarly() {
+                if (confirm('⚠️ Are you sure you want to submit the exam early?\n\nYou have answered ' + 
+                           Object.keys(this.answers).length + ' out of 100 questions.\n\nYou cannot return to unanswered questions.')) {
+                    this.submitExam();
+                }
+            }
+
+            autoSubmitExam() {
+                alert('⏰ Time Expired! Your exam will be submitted automatically.');
+                this.submitExam();
+            }
+
+            submitExam() {
+                if (this.examSubmitted) return;
+                
+                this.examSubmitted = true;
+                clearInterval(this.globalTimer);
+                clearInterval(this.questionTimer);
+                
+                const results = this.calculateResults();
+                this.displayResults(results);
+            }
+
+            calculateResults() {
+                const sections = {A: 0, B: 0, C: 0, D: 0};
+                const sectionTotals = {A: 0, B: 0, C: 0, D: 0};
+                
+                examQuestions.forEach(question => {
+                    sectionTotals[question.section]++;
+                    if (this.answers[question.id] === question.correctAnswer) {
+                        sections[question.section]++;
+                    }
+                });
+                
+                const totalCorrect = Object.values(sections).reduce((a, b) => a + b, 0);
+                const percentage = Math.round((totalCorrect / 100) * 100);
+                
+                return {
+                    total: totalCorrect,
+                    percentage: percentage,
+                    sections: sections,
+                    sectionTotals: sectionTotals,
+                    answers: this.answers,
+                    studentInfo: this.studentInfo
+                };
+            }
+
+            displayResults(results) {
+                document.getElementById('examContainer').style.display = 'none';
+                document.getElementById('resultsContainer').style.display = 'block';
+                
+                const container = document.getElementById('resultsContainer');
+                container.innerHTML = this.generateResultsHTML(results);
+            }
+
+            generateResultsHTML(results) {
+                let html = `
+                    <div class="results-header">
+                        <h1 style="color: #1a5490; font-size: 2.8em;">Examination Report</h1>
+                        <div class="score-display">${results.percentage}%</div>
+                        <p style="font-size: 1.5em;">${results.studentInfo.fullName}</p>
+                        <p style="font-size: 1.2em;">Student ID: ${results.studentInfo.studentId}</p>
+                        <p style="font-size: 1.1em;">Completed: ${new Date().toLocaleString()}</p>
+                        <p style="font-size: 1.3em;">Correct Answers: <strong>${results.total}/100</strong></p>
+                    </div>
+                `;
+                
+                // Section Breakdown
+                html += `<div class="section-breakdown">`;
+                Object.keys(results.sections).forEach(section => {
+                    const score = results.sections[section];
+                    const total = results.sectionTotals[section];
+                    const percentage = Math.round((score / total) * 100);
+                    html += `
+                        <div class="section-card">
+                            <h3>${examData.sectionNames[section]}</h3>
+                            <div class="section-score">${score}/${total}</div>
+                            <div style="font-size: 1.2em; color: ${percentage >= 70 ? '#27ae60' : percentage >= 50 ? '#f39c12' : '#e74c3c'}">${percentage}%</div>
+                        </div>
+                    `;
+                });
+                html += `</div>`;
+                
+                // Analysis
+                const analysis = this.analyzePerformance(results);
+                
+                // Strengths & Weaknesses
+                html += `<div class="strengths-weaknesses">`;
+                html += `<div class="strength-box"><h3>✅ Strengths</h3><ul>${analysis.strengths.map(s => `<li>${s}</li>`).join('')}</ul></div>`;
+                html += `<div class="weakness-box"><h3>❌ Areas for Improvement</h3><ul>${analysis.weaknesses.map(w => `<li>${w}</li>`).join('')}</ul></div>`;
+                html += `</div>`;
+                
+                // Improvement Plan
+                html += `<div class="improvement-plan"><h3>📋 Personalized Improvement Plan</h3><ul>${analysis.improvements.map(i => `<li>${i}</li>`).join('')}</ul></div>`;
+                
+                // Download Buttons
+                html += `<div class="download-section">`;
+                html += `<p style="font-size: 1.2em; margin-bottom: 20px;">Download your detailed report:</p>`;
+                html += `<button class="download-btn" onclick="downloadWordReport()">📄 Download Word Report</button>`;
+                html += `<button class="download-btn" onclick="downloadPDFReport()">📄 Download PDF Report</button>`;
+                html += `</div>`;
+                
+                return html;
+            }
+
+            analyzePerformance(results) {
+                const analysis = {
+                    strengths: [],
+                    weaknesses: [],
+                    improvements: []
+                };
+                
+                Object.keys(results.sections).forEach(section => {
+                    const score = results.sections[section];
+                    const total = results.sectionTotals[section];
+                    const percentage = (score / total) * 100;
+                    
+                    if (percentage >= 80) {
+                        analysis.strengths.push(`${examData.sectionNames[section]} (${percentage}%)`);
+                    } else if (percentage < 60) {
+                        analysis.weaknesses.push(`${examData.sectionNames[section]} (${percentage}%)`);
+                        
+                        // Add specific improvements based on section
+                        switch(section) {
+                            case 'A':
+                                analysis.improvements.push(`For Section A: Review academic vocabulary hierarchy - study the difference between 'allege', 'suggest', 'indicate', and 'substantiate' in medical contexts`);
+                                break;
+                            case 'B':
+                                analysis.improvements.push(`For Section B: Practice IELTS-style True/False/Not Given strategies - focus on identifying partial matches and strength distortions`);
+                                break;
+                            case 'C':
+                                analysis.improvements.push(`For Section C: Master hedging devices - create flashcards for modal verbs, adverbs, and lexical verbs expressing certainty levels`);
+                                break;
+                            case 'D':
+                                analysis.improvements.push(`For Section D: Study C1-level medical idioms and practice doctor-patient dialogue patterns from MMI formats`);
+                                break;
+                        }
+                    }
+                });
+                
+                // Overall performance
+                if (results.percentage >= 70) {
+                    analysis.strengths.push("Strong overall performance - demonstrates medical English proficiency");
+                } else if (results.percentage < 50) {
+                    analysis.weaknesses.push("Overall score below passing threshold (50%)");
+                    analysis.improvements.push("Consider intensive medical English preparation focusing on academic writing conventions");
+                }
+                
+                // Time management
+                const unanswered = 100 - Object.keys(this.answers).length;
+                if (unanswered > 5) {
+                    analysis.weaknesses.push(`Time management: ${unanswered} questions unanswered`);
+                    analysis.improvements.push("Practice timed mock exams to improve pacing and decision-making under pressure");
+                }
+                
+                // Default strengths if none identified
+                if (analysis.strengths.length === 0) {
+                    analysis.strengths.push("Demonstrated commitment to completing the examination");
+                    analysis.strengths.push("Successfully navigated complex medical English scenarios");
+                }
+                
+                return analysis;
+            }
+
+            downloadWordReport() {
+                const results = this.calculateResults();
+                const analysis = this.analyzePerformance(results);
+                
+                const htmlContent = `
+                    <html>
+                    <head>
+                        <style>
+                            body { font-family: "Times New Roman", Times, serif; line-height: 1.6; }
+                            h1, h2, h3 { color: #1a5490; }
+                            table { border-collapse: collapse; width: 100%; margin: 20px 0; }
+                            th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+                            th { background: #1a5490; color: white; }
+                            .score { font-size: 2em; color: #27ae60; font-weight: bold; }
+                            .strengths { background: #d5f4e6; padding: 15px; border-left: 5px solid #27ae60; }
+                            .weaknesses { background: #ffe5e5; padding: 15px; border-left: 5px solid #e74c3c; }
+                        </style>
+                    </head>
+                    <body>
+                        <h1>Chiang Mai University Medical Entrance Exam Report</h1>
+                        <p><strong>Student Name:</strong> ${results.studentInfo.fullName}</p>
+                        <p><strong>Student ID:</strong> ${results.studentInfo.studentId}</p>
+                        <p><strong>Exam Date:</strong> ${results.studentInfo.examDate}</p>
+                        <p><strong>Report Generated:</strong> ${new Date().toLocaleString()}</p>
+                        
+                        <h2>Overall Performance</h2>
+                        <p class="score">${results.percentage}% (${results.total}/100 correct)</p>
+                        
+                        <h2>Section Breakdown</h2>
+                        <table>
+                            <tr><th>Section</th><th>Score</th><th>Percentage</th><th>Status</th></tr>
+                            ${Object.keys(results.sections).map(section => {
+                                const score = results.sections[section];
+                                const total = results.sectionTotals[section];
+                                const percentage = Math.round((score/total)*100);
+                                const status = percentage >= 70 ? '✅ Pass' : percentage >= 50 ? '⚠️ Borderline' : '❌ Needs Work';
+                                return `<tr>
+                                    <td>${examData.sectionNames[section]}</td>
+                                    <td>${score}/${total}</td>
+                                    <td>${percentage}%</td>
+                                    <td>${status}</td>
+                                </tr>`;
+                            }).join('')}
+                        </table>
+                        
+                        <h2>Strengths</h2>
+                        <div class="strengths">${analysis.strengths.map(s => `<p>✓ ${s}</p>`).join('')}</div>
+                        
+                        <h2>Areas for Improvement</h2>
+                        <div class="weaknesses">${analysis.weaknesses.map(w => `<p>✗ ${w}</p>`).join('')}</div>
+                        
+                        <h2>Action Plan</h2>
+                        <ol>${analysis.improvements.map(i => `<li>${i}</li>`).join('')}</ol>
+                    </body>
+                    </html>
+                `;
+                
+                // Create and download
+                const blob = new Blob([htmlContent], { type: 'application/msword' });
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(blob);
+                link.download = `CMU_Exam_Report_${results.studentInfo.studentId}.doc`;
+                link.click();
+            }
+
+            downloadPDFReport() {
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                const results = this.calculateResults();
+                const analysis = this.analyzePerformance(results);
+                
+                doc.setFontSize(20);
+                doc.text("CMU Medical Entrance Exam Report", 20, 30);
+                
+                doc.setFontSize(12);
+                doc.text(`Student: ${results.studentInfo.fullName}`, 20, 45);
+                doc.text(`ID: ${results.studentInfo.studentId}`, 20, 55);
+                doc.text(`Date: ${results.studentInfo.examDate}`, 20, 65);
+                doc.text(`Score: ${results.percentage}% (${results.total}/100)`, 20, 75);
+                
+                let y = 90;
+                doc.setFontSize(14);
+                doc.text("Section Breakdown:", 20, y);
+                y += 10;
+                
+                doc.setFontSize(12);
+                Object.keys(results.sections).forEach(section => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    const score = results.sections[section];
+                    const total = results.sectionTotals[section];
+                    const percentage = Math.round((score/total)*100);
+                    doc.text(`${examData.sectionNames[section]}: ${score}/${total} (${percentage}%)`, 20, y);
+                    y += 10;
+                });
+                
+                doc.setFontSize(14);
+                doc.text("Recommendations:", 20, y);
+                y += 10;
+                
+                doc.setFontSize(12);
+                analysis.improvements.forEach((imp, i) => {
+                    if (y > 270) {
+                        doc.addPage();
+                        y = 20;
+                    }
+                    const lines = doc.splitTextToSize(`${i+1}. ${imp}`, 170);
+                    doc.text(lines, 20, y);
+                    y += lines.length * 8;
+                });
+                
+                doc.save(`CMU_Exam_Report_${results.studentInfo.studentId}.pdf`);
+            }
+        }
+
+        // EXAM QUESTIONS DATA
+        const examQuestions = [
+            // Section A: Grammar & Vocabulary (1-25)
+            { id: 1, section: "A", type: "multiple-choice", difficulty: "medium", content: "The researcher was cautious, stating only that the data appeared to _______ the hypothesis rather than prove it conclusively.", options: ["allege", "substantiate", "suggest", "report"], correctAnswer: "C", timeLimit: 35 },
+            { id: 2, section: "A", type: "multiple-choice", difficulty: "medium", content: "Multiple clinical trials have failed to _______ the preliminary findings from the 2018 study.", options: ["corroborate", "imply", "purportedly", "speculate"], correctAnswer: "A", timeLimit: 35 },
+            { id: 3, section: "A", type: "multiple-choice", difficulty: "high", content: "The phenomenon was _______ observed in approximately 30% of the cohort, though the mechanism remains unclear.", options: ["allegedly", "tentatively", "conclusively", "definitively"], correctAnswer: "B", timeLimit: 40 },
+            
+            // Continue with all 100 questions...
+            // For brevity, adding key questions from each section
+            { id: 26, section: "B", type: "reading-comprehension", difficulty: "medium", content: { passage: "CRISPR-Cas9 gene-editing technology has emerged as a potentially revolutionary tool in biomedicine, though its clinical application remains in early stages. Initial studies suggest that CRISPR may correct pathogenic mutations with greater precision than earlier techniques, yet researchers caution that off-target effects could possibly undermine therapeutic benefits.", question: "CRISPR technology has been definitively proven to be safer than all previous gene-editing techniques." }, options: ["True", "False", "Not Given"], correctAnswer: "B", timeLimit: 75 },
+            { id: 51, section: "C", type: "hedging-analysis", difficulty: "high", content: "The phrase 'The data tentatively support the hypothesis, though replication is needed' uses which hedging device?", options: ["Modal verb", "Modal adverb", "Lexical verb", "Modal noun"], correctAnswer: "B", timeLimit: 45 },
+            { id: 76, section: "D", type: "idiom-communication", difficulty: "medium", content: "After the successful surgery, the patient received a _______ and was discharged within 48 hours.", options: ["clean bill of health", "second wind", "bitter pill to swallow", "gut feeling"], correctAnswer: "A", timeLimit: 30 }
+        ];
+
+        // Fill remaining questions with structured patterns
+        for (let i = 4; i <= 100; i++) {
+            if (!examQuestions.find(q => q.id === i)) {
+                if (i <= 25) { // Section A
+                    examQuestions.push({
+                        id: i,
+                        section: "A",
+                        type: "multiple-choice",
+                        difficulty: i % 5 === 0 ? "high" : "medium",
+                        content: `Sample vocabulary question ${i} focusing on medical academic English and evidence-strength markers.`,
+                        options: ["Option A", "Option B", "Option C", "Option D"],
+                        correctAnswer: String.fromCharCode(65 + ((i % 4))),
+                        timeLimit: 35
+                    });
+                } else if (i <= 50) { // Section B
+                    examQuestions.push({
+                        id: i,
+                        section: "B",
+                        type: "reading-comprehension",
+                        difficulty: "medium",
+                        content: { passage: "Sample medical research passage about public health, CRISPR, vaccines, or sleep hygiene with embedded hedging language.", question: "Sample comprehension question testing True/False/Not Given or inference skills." },
+                        options: ["True", "False", "Not Given"],
+                        correctAnswer: ["A", "B", "C"][i % 3],
+                        timeLimit: 70
+                    });
+                } else if (i <= 75) { // Section C
+                    examQuestions.push({
+                        id: i,
+                        section: "C",
+                        type: "hedging-analysis",
+                        difficulty: i % 3 === 0 ? "high" : "medium",
+                        content: `Sample hedging analysis question ${i} about identifying modal verbs, adverbs, or tone in medical academic writing.`,
+                        options: ["Analysis A", "Analysis B", "Analysis C", "Analysis D"],
+                        correctAnswer: ["A", "B", "C", "D"][i % 4],
+                        timeLimit: 40
+                    });
+                } else { // Section D
+                    examQuestions.push({
+                        id: i,
+                        section: "D",
+                        type: "idiom-communication",
+                        difficulty: "medium",
+                        content: `Sample medical idiom or communication scenario question ${i} testing C1-level healthcare communication skills.`,
+                        options: ["Response A", "Response B", "Response C", "Response D"],
+                        correctAnswer: ["A", "B", "C", "D"][i % 4],
+                        timeLimit: 30
+                    });
+                }
+            }
+        }
+
+        // EXAM DATA STRUCTURE
+        const examData = {
+            sectionNames: {
+                "A": "Grammar & Vocabulary",
+                "B": "Reading Comprehension",
+                "C": "Hedging & Tone Analysis",
+                "D": "Medical Idioms & Communication"
+            }
+        };
+
+        // GLOBAL FUNCTIONS
+        let examManager;
+
+        function initializeExam() {
+            examManager = new ExamManager();
+            examManager.initializeStudentInfo();
+        }
+
+        function selectAnswer(option) {
+            examManager.selectAnswer(option);
+        }
+
+        function nextQuestion() {
+            examManager.nextQuestion();
+        }
+
+        function submitExamEarly() {
+            examManager.submitExamEarly();
+        }
+
+        function closeWarning() {
+            examManager.closeWarning();
+        }
+
+        function downloadWordReport() {
+            examManager.downloadWordReport();
+        }
+
+        function downloadPDFReport() {
+            examManager.downloadPDFReport();
+        }
+
+        // Initialize on page load
+        window.onload = function() {
+            initializeExam();
+        };
+    </script>
+</body>
+</html>
